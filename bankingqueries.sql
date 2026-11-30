@@ -1250,12 +1250,96 @@ select avg(balance) from accounts
 -- Create a HighBalanceCustomers table and insert customers whose
 -- total account balance is greater than 50,000
 
+drop table HighBalanceCustomers;
+
+create table highbalancecustomers(
+customerid INT,
+totalbalance DECIMAL(10,2)
+);
+
+select * from highbalancecustomers;
+
+INSERT INTO HighBalanceCustomers(CustomerID, TotalBalance)
+    select CustomerID,totalbalance from
+    (select customerid,sum(balance) as totalBalance
+    from accounts
+    group by customerid) as custbalance
+    where totalbalance > 50000;
+   
+   select c.firstname,h.customerid,h.totalbalance
+   from customers c
+   join highbalancecustomers h
+   on c.customerid = h.customerid;
+
+DELETE FROM Customers 
+WHERE CustomerID = 115;
 
 
+-- SQL VIEWS
+
+select * from accounts;
+CREATE VIEW  primium_Accounts AS
+SELECT
+    AccountID,
+    AccountType,
+    Balance,
+    CustomerID
+FROM Accounts
+WHERE Balance > 90000;
+
+drop view primiun_accounts;
 
 
+select * from primium_accounts;
 
+CREATE OR REPLACE VIEW primium_accounts AS
+SELECT
+    a.AccountID, a.AccountType, a.Balance, a.CustomerID,
+    t.TransactionID,
+    t.TransactionDate,
+    t.TransactionType,
+    t.Amount
+FROM Accounts a
+INNER JOIN Transactions t
+ON a.AccountID = t.AccountID
+WHERE a.Balance > 90000;
 
+select customerid, balance, amount, transactiontype from primium_accounts
+where transactiontype = "withdrawal";
 
+-- Windows functions
+select accounttype, sum(balance) as totalbalance 
+from accounts
+group by accounttype;
+
+select * from accounts;
+
+select accountid,customerid,accounttype,balance,
+       sum(balance) OVER() as TotalBalance
+       from accounts;
+
+select accountid,customerid,accounttype,balance,
+       sum(balance) OVER(partition by accounttype) as TotalBalance
+       from accounts;
+
+# display all accounts with a row number based on account balance in descending order 
+select accountid,customerid,accounttype,balance,
+row_number() over(order by balance desc) as ranking
+from accounts;
+
+-- RANK FUNCTION
+# assign a rank to all accounts based on their balance
+select accountid,customerid,accounttype,balance,
+rank() over(order by balance desc) as RankByBalance
+from accounts;
+
+-- DENSE RANK FUNCTION
+select accountid,customerid,accounttype,balance,
+dense_rank() over(order by balance desc) as RankByBalance
+from accounts;
+
+select accountid,customerid,accounttype,balance,
+dense_rank() over(partition by accounttype order by balance desc) as RankByBalance
+from accounts;
 
 
